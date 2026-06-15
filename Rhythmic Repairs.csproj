@@ -60,6 +60,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Patches\InventoryGuiRepairOneItemPatch.cs" />
+    <Compile Include="Patches\InventoryGuiUpdateRepairPatch.cs" />
     <Compile Include="Plugin.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>

@@ -22,6 +22,7 @@ namespace RhythmicRepairs
         internal static ConfigEntry<float> RepairDelaySeconds;
         internal static ConfigEntry<int> MaxRepairsPerClick;
         internal static ConfigEntry<bool> DebugLogging;
+        internal static ConfigEntry<bool> AutoRepairOnStationOpen;
 
         private static MethodInfo haveRepairableItemsMethod;
         private static MethodInfo repairOneItemMethod;
@@ -76,6 +77,13 @@ namespace RhythmicRepairs
                 "DebugLogging",
                 false,
                 "Enable debug logging."
+            );
+
+            AutoRepairOnStationOpen = Config.Bind(
+                "Repair",
+                "AutoRepairOnStationOpen",
+                true,
+                "If enabled, repairs all eligible items automatically when opening a usable workbench or forge."
             );
 
             haveRepairableItemsMethod = AccessTools.Method(typeof(InventoryGui), "HaveRepairableItems");
@@ -208,6 +216,42 @@ namespace RhythmicRepairs
             {
                 IsVanillaRepairCallInProgress = false;
             }
+        }
+
+        internal void TryStartAutoRepairOnStationOpen(InventoryGui inventoryGui)
+        {
+            if (inventoryGui == null)
+            {
+                return;
+            }
+
+            if (!EnableMod.Value)
+            {
+                return;
+            }
+
+            if (!AutoRepairOnStationOpen.Value)
+            {
+                return;
+            }
+
+            if (IsVanillaRepairCallInProgress)
+            {
+                return;
+            }
+
+            if (IsRepairSequenceRunning)
+            {
+                return;
+            }
+
+            if (!HaveRepairableItems(inventoryGui))
+            {
+                return;
+            }
+
+            DebugLog("Auto repair trigger detected from station UI.");
+            StartRepairSequence(inventoryGui);
         }
 
         internal static void DebugLog(string message)
