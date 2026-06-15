@@ -65,4 +65,7 @@
   </ItemGroup>
   <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <Target Name="PostBuild" AfterTargets="PostBuildEvent">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="C:\Users\Petri Hoskonen\AppData\Roaming\r2modmanPlus-local\Valheim\profiles\My\BepInEx\plugins\petri-RhythmicRepairs\ " SkipUnchangedFiles="true" />
+  </Target>
 </Project>
