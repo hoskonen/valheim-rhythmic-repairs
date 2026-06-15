@@ -17,7 +17,7 @@ namespace RhythmicRepairs.Patches
                 return true;
             }
 
-            if (!Plugin.RepairAllOnClick.Value)
+            if (!Plugin.ShouldRepairOnClick())
             {
                 return true;
             }

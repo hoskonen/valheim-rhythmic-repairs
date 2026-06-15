@@ -15,14 +15,20 @@ namespace RhythmicRepairs
         public const string ModName = "Rhythmic Repairs";
         public const string ModVersion = "1.0.0";
 
+
         internal static Plugin Instance { get; private set; }
+        internal enum RepairTriggerMode
+        {
+            OnClick,
+            OnOpen,
+            Both
+        }
 
         internal static ConfigEntry<bool> EnableMod;
-        internal static ConfigEntry<bool> RepairAllOnClick;
+        internal static ConfigEntry<RepairTriggerMode> RepairTrigger;
         internal static ConfigEntry<float> RepairDelaySeconds;
         internal static ConfigEntry<int> MaxRepairsPerClick;
         internal static ConfigEntry<bool> DebugLogging;
-        internal static ConfigEntry<bool> AutoRepairOnStationOpen;
 
         private static MethodInfo haveRepairableItemsMethod;
         private static MethodInfo repairOneItemMethod;
@@ -51,11 +57,11 @@ namespace RhythmicRepairs
                 "Enable or disable the mod."
             );
 
-            RepairAllOnClick = Config.Bind(
+            RepairTrigger = Config.Bind(
                 "Repair",
-                "RepairAllOnClick",
-                true,
-                "If enabled, one repair button click repairs all eligible items one by one."
+                "RepairTrigger",
+                RepairTriggerMode.OnClick,
+                "Controls when repair-all is triggered."
             );
 
             RepairDelaySeconds = Config.Bind(
@@ -69,7 +75,7 @@ namespace RhythmicRepairs
                 "Repair",
                 "MaxRepairsPerClick",
                 100,
-                "Safety limit for how many items can be repaired from one repair button click."
+                "Safety limit for how many items can be repaired from one repair action."
             );
 
             DebugLogging = Config.Bind(
@@ -77,13 +83,6 @@ namespace RhythmicRepairs
                 "DebugLogging",
                 false,
                 "Enable debug logging."
-            );
-
-            AutoRepairOnStationOpen = Config.Bind(
-                "Repair",
-                "AutoRepairOnStationOpen",
-                true,
-                "If enabled, repairs all eligible items automatically when opening a usable workbench or forge."
             );
 
             haveRepairableItemsMethod = AccessTools.Method(typeof(InventoryGui), "HaveRepairableItems");
@@ -230,7 +229,7 @@ namespace RhythmicRepairs
                 return;
             }
 
-            if (!AutoRepairOnStationOpen.Value)
+            if (!ShouldRepairOnOpen())
             {
                 return;
             }
@@ -260,6 +259,18 @@ namespace RhythmicRepairs
             {
                 Instance?.Logger.LogInfo($"Rhythmic Repairs: {message}");
             }
+        }
+
+        internal static bool ShouldRepairOnClick()
+        {
+            return RepairTrigger.Value == RepairTriggerMode.OnClick ||
+                   RepairTrigger.Value == RepairTriggerMode.Both;
+        }
+
+        internal static bool ShouldRepairOnOpen()
+        {
+            return RepairTrigger.Value == RepairTriggerMode.OnOpen ||
+                   RepairTrigger.Value == RepairTriggerMode.Both;
         }
     }
 }
